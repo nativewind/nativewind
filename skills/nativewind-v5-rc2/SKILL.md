@@ -5,7 +5,7 @@ description: Find and fix code affected by the Nativewind 5.0.0-rc.2 breaking ch
 
 # Nativewind v5 rc.2 breaking changes
 
-This skill covers four rc.2 changes to native rendering, each now matching the browser. rc.2 has other breaking changes that this skill does not scan for. Each of the four fixes a v5 regression from Nativewind v4 or brings native closer to the web. Apps on Nativewind v4 are unaffected except for `skew-*` combined with `scale-x-*` or `scale-y-*`.
+This skill covers four rc.2 changes to native rendering, each now matching the browser. rc.2 has other breaking changes that this skill does not scan for that predominately do not affect Tailwind users but may affect custom CSS. Each of the four fixes a v5 regression from Nativewind v4 or brings native closer to the web. Apps on Nativewind v4 are unaffected except for `skew-*` combined with `scale-x-*` or `scale-y-*`.
 
 | Change                                                                                                  | Reference                                                     |
 | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
