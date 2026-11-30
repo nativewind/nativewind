@@ -10474,7 +10474,7 @@ __metadata:
     react: "npm:19.2.3"
     react-native: "npm:0.86.3"
     react-native-builder-bob: "npm:^0.40.13"
-    react-native-css: "npm:0.0.0-nightly.550394c"
+    react-native-css: "npm:4.0.0-rc.1"
     react-native-reanimated: "npm:4.5.1"
     react-native-safe-area-context: "npm:~5.7.0"
     react-native-worklets: "npm:0.10.1"
@@ -10486,7 +10486,7 @@ __metadata:
     typescript: "npm:~6.0.3"
     typescript-eslint: "npm:^8.40.0"
   peerDependencies:
-    react-native-css: 0.0.0-nightly.550394c
+    react-native-css: 4.0.0-rc.1
     tailwindcss: ">4.1.11"
   languageName: unknown
   linkType: soft
@@ -11501,7 +11501,7 @@ __metadata:
     react-dom: "npm:19.2.3"
     react-native: "npm:0.86.3"
     react-native-builder-bob: "npm:^0.40.13"
-    react-native-css: "npm:0.0.0-nightly.550394c"
+    react-native-css: "npm:4.0.0-rc.1"
     react-native-monorepo-config: "npm:^0.1.9"
     react-native-reanimated: "npm:4.5.1"
     react-native-web: "npm:~0.21.0"
@@ -11510,9 +11510,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"react-native-css@npm:0.0.0-nightly.550394c":
-  version: 0.0.0-nightly.550394c
-  resolution: "react-native-css@npm:0.0.0-nightly.550394c"
+"react-native-css@npm:4.0.0-rc.1":
+  version: 4.0.0-rc.1
+  resolution: "react-native-css@npm:4.0.0-rc.1"
   dependencies:
     "@types/debug": "npm:^4.1.12"
     babel-plugin-react-compiler: "npm:^19.1.0-rc.2"
@@ -11524,7 +11524,7 @@ __metadata:
     lightningcss: ">=1.27.0"
     react: ">=19"
     react-native: ">=0.81"
-  checksum: 10c0/993e1af533425ab250f42a3a8fc917ca34362e18ea57e4add85eac1d2e9a3b1c87903afeef98bb60bcd3366dd4d6b54fe13fa9883c04ec51aebda8878f48093b
+  checksum: 10c0/879d6ca0f96f0e304d2037cb6507ab008e2876ee25437e3102dc5a1f417d0e3ca08ea2ab7f15b912a3a8ad4110d76db1c071152a9ca861f06c5aa17f53d50c2c
   languageName: node
   linkType: hard
 
