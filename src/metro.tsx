@@ -9,6 +9,7 @@ export function withNativewind<
 >(config: T, options?: WithReactNativeCSSOptions): T {
   return withReactNativeCSS(config, {
     globalClassNamePolyfill: true,
+    warnings: "none",
     typescriptEnvPath: "nativewind-env.d.ts",
     ...options,
   });
