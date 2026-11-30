@@ -60,7 +60,7 @@ export default tseslint.config(
     files: ["skills/*/scripts/**/*.mjs"],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: {
-      globals: { process: "readonly" },
+      globals: { console: "readonly", process: "readonly" },
     },
   },
   // Test file specific rules
