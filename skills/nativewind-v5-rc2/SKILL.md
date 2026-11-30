@@ -5,7 +5,7 @@ description: Find and fix code affected by the Nativewind 5.0.0-rc.2 breaking ch
 
 # Nativewind v5 rc.2 breaking changes
 
-rc.2 changes four native behaviors so they match the browser. Each one fixes a v5 regression from Nativewind v4 or brings native closer to the web. Apps on Nativewind v4 are unaffected except for `skew-*` combined with `scale-x-*` or `scale-y-*`.
+This skill covers four rc.2 changes to native rendering, each now matching the browser. rc.2 has other breaking changes that this skill does not scan for. Each of the four fixes a v5 regression from Nativewind v4 or brings native closer to the web. Apps on Nativewind v4 are unaffected except for `skew-*` combined with `scale-x-*` or `scale-y-*`.
 
 | Change                                                                                                  | Reference                                                     |
 | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
@@ -29,7 +29,7 @@ This skill finds and explains. **Do not edit the app until the user approves.** 
    node <skill-directory>/scripts/scan.mjs /absolute/path/to/app > nativewind-rc2-scan.txt
    ```
 
-   Pass extra source directories after the app path if components live outside it. Add `--json` for machine-readable output. The scanner loads the app's own `typescript` package and never changes files.
+   Pass extra source directories after the app path if components live outside it, such as monorepo packages the app imports. The scanner warns about any `@source` directory in the app's CSS that it did not scan. It skips `.web.*` files and `web:` classes, which render as before. Add `--json` for machine-readable output. The scanner loads the app's own `typescript` package and never changes files.
 
 3. The scanner follows JSX nesting within one file and the strings inside `cn`/`clsx`/`twMerge`/`cva`/`tv`. It does not follow classes passed through props to components in other files, or class names built at runtime. Also search for components that accept `className` (or `*ClassName`) and forward it, especially wrappers around `TextInput` and components whose inner elements read a class their callers pass.
 
@@ -39,7 +39,7 @@ This skill finds and explains. **Do not edit the app until the user approves.** 
 - **`nested`** (inheritance): a descendant used to receive its ancestor's transforms, filters, shadows, rings, gradient stops or line height as well as its own. rc.2 is right. Propose a change only where the app compensated for the old rendering, or where the combined look was intended, in which case the descendant should carry the combined classes itself.
 - **`transform-order`**: several transform classes on one element now compose in browser order. Usually no change is needed. If the old look was intended, write an explicit `transform-[...]` list. Findings marked "also differs from Nativewind v4" matter for v4 upgrades too.
 - **`cascade-order`**: a variant class (`active:`, `dark:`, `md:`, …) used to lose to a base class written after a `placeholder:`/`selection:` class. It now applies. Ask the user whether the variant is meant to apply; if not, remove it. Undo reordering or `!` that was added as a workaround.
-- **`textinput-padding`**: `py-*`/`px-*` on an input now replaces Android's ~21dp theme padding, so the input gets smaller. Remove workarounds like `pt-2 pb-2`, and re-check inputs whose sizing was tuned to make up for it.
+- **`textinput-padding`**: `py-*`/`px-*` on an input now replaces Android's theme padding (about 21dp across top and bottom), so the input gets smaller. `padding-pair-on-input` marks inputs with matching `pt-N pb-N` or `pl-N pr-N`, which may have been written in place of `py-N`/`px-N` to work around this; check the history (often the v5 migration commit) before proposing `py-N`/`px-N`, since both render the same in rc.2. Re-check inputs whose sizing was tuned to make up for the old padding. `.ios.*` files and `ios:` classes never reach Android and are not reported.
 - **`paddingBlock/paddingInline reads`**: tests, snapshots, style readers or `nativeStyleMapping` entries keyed on the old names. Change them to `paddingVertical`/`paddingHorizontal`. Two-value forms and inline `style` props are unchanged.
 - **Custom `@property` rules with `inherits: false`**: values set on `:root` or an ancestor no longer reach descendants. If the variable themes a subtree, use `inherits: true` or remove the rule.
 

@@ -36,8 +36,6 @@ const SKIP = new Set([
   ".expo",
   "dist",
   "build",
-  "ios",
-  "android",
   ".next",
   "coverage",
   "web-build",
@@ -46,10 +44,21 @@ const SOURCE = /\.(tsx|jsx|ts|js|mjs|cjs)$/;
 const files = [],
   cssFiles = [],
   snapFiles = [];
+// Skip ios/ and android/ only when they hold a native project, so source folders with those names are scanned
+const NATIVE_PROJECT =
+  /^(Podfile|build\.gradle(\.kts)?|settings\.gradle(\.kts)?|gradlew|.*\.xcodeproj|.*\.xcworkspace)$/;
+const isNativeProject = (p) =>
+  fs.readdirSync(p).some((n) => NATIVE_PROJECT.test(n));
 function walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (SKIP.has(e.name) || e.name.startsWith(".")) continue;
     const p = path.join(dir, e.name);
+    if (
+      e.isDirectory() &&
+      (e.name === "ios" || e.name === "android") &&
+      isNativeProject(p)
+    )
+      continue;
     if (e.isDirectory()) walk(p);
     else if (SOURCE.test(e.name) && !/\.d\.ts$/.test(e.name)) files.push(p);
     else if (/\.(css|scss)$/.test(e.name)) cssFiles.push(p);
@@ -58,6 +67,20 @@ function walk(dir) {
 }
 for (const r of roots) walk(path.resolve(r));
 const cssText = cssFiles.map((f) => fs.readFileSync(f, "utf8")).join("\n");
+
+// @source directories outside the scanned roots hold classes this scan would miss
+const scannedRoots = roots.map((r) => path.resolve(r));
+const unscannedSources = [];
+for (const f of cssFiles) {
+  const css = fs.readFileSync(f, "utf8");
+  for (const m of css.matchAll(/@source\s+(?:not\s+)?["']([^"']+)["']/g)) {
+    if (/^\s*@source\s+not/.test(m[0])) continue;
+    const dir = path.resolve(path.dirname(f), m[1].replace(/\/\*\*.*$/, ""));
+    if (dir.includes(`${path.sep}node_modules${path.sep}`)) continue;
+    if (!scannedRoots.some((r) => dir === r || dir.startsWith(r + path.sep)))
+      unscannedSources.push({ css: path.relative(appRoot, f), dir });
+  }
+}
 const textSizeWeight = /--text-[\w-]+--font-weight\s*:/.test(cssText);
 const textSizeTracking = /--text-[\w-]+--letter-spacing\s*:/.test(cssText);
 
@@ -66,7 +89,26 @@ const SIZE = "(2xs|xs|sm|md|lg|xl|2xl|3xl)";
 const ARB_LEN = /^\[(?:length:)?[-\d.]+(px|rem|em|%)?\]$|^\((?:length:)/;
 const STYLE = /^(solid|dashed|dotted|double|hidden|none)$/;
 const TEXT_SIZE = /^text-(xs|sm|base|lg|xl|[2-9]xl)(\/.+)?$/;
-const strip = (c) => c.split(":").pop().replace(/^!|!$/g, "").replace(/^-/, "");
+// Split a class into its variants and utility, ignoring colons inside [...] and (...),
+// so `border-x-[color:var(--c)]` and `[--x:red]` keep their utility whole.
+function splitClass(c) {
+  const parts = [];
+  let depth = 0,
+    start = 0;
+  for (let i = 0; i < c.length; i++) {
+    const ch = c[i];
+    if (ch === "[" || ch === "(") depth++;
+    else if (ch === "]" || ch === ")") depth = Math.max(0, depth - 1);
+    else if (ch === ":" && depth === 0) {
+      parts.push(c.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(c.slice(start));
+  return parts;
+}
+const utilityOf = (c) => splitClass(c).pop();
+const strip = (c) => utilityOf(c).replace(/^!|!$/g, "").replace(/^-/, "");
 const rest = (c, p) => c.slice(p.length);
 const ARB_SHADOW = /^\[.*(_|px|rem).*\]$/;
 const shadowReader = (c) =>
@@ -133,9 +175,8 @@ const scaleProp = (c) => /^scale-/.test(c);
 const axisScale = (c) => /^scale-[xyz]-/.test(c);
 
 // Cascade order (#432). Variants that are not themselves placeholder:/selection:.
-const variantsOf = (c) => c.replace(/^!/, "").split(":").slice(0, -1);
-const isImportant = (c) =>
-  /^!|!$/.test(c.split(":").pop()) || c.startsWith("!");
+const variantsOf = (c) => splitClass(c.replace(/^!/, "")).slice(0, -1);
+const isImportant = (c) => /^!|!$/.test(utilityOf(c)) || c.startsWith("!");
 const family = (u) => u.replace(/^-/, "").split("-")[0];
 const TEXT_INPUT = /(^|\.)(TextInput|\w*Input)$/;
 
@@ -317,11 +358,19 @@ function collectStrings(node, out = []) {
   });
   return out;
 }
-const tokens = (strings) => strings.join(" ").split(/\s+/).filter(Boolean);
+// web:-only classes never reach native, and web rendering is unchanged
+const tokens = (strings) =>
+  strings
+    .join(" ")
+    .split(/\s+/)
+    .filter((c) => c && !variantsOf(c).includes("web"));
 const findings = [];
 const rel = (f) => path.relative(appRoot, f);
 
 for (const file of files) {
+  // Platform files: .web never runs on native; .ios never runs on Android
+  if (/\.web\.[cm]?[jt]sx?$/.test(file)) continue;
+  const iosOnlyFile = /\.ios\.[cm]?[jt]sx?$/.test(file);
   const text = fs.readFileSync(file, "utf8");
   if (!/className|ClassName|cva\(|tv\(/.test(text)) continue;
   const kind =
@@ -390,10 +439,12 @@ for (const file of files) {
         note: "now rotates, then scales along the element's own axes (was scale, then rotate)",
       });
     // #432: <variant:x> ... <placeholder:|selection: without !> ... <base x>
+    // An !important class on either end already ranked correctly, so it is skipped.
     for (let i = 0; i < info.raw.length; i++) {
       const vs = variantsOf(info.raw[i]);
       if (
         !vs.length ||
+        isImportant(info.raw[i]) ||
         vs.some((v) => v === "placeholder" || v === "selection")
       )
         continue;
@@ -407,7 +458,10 @@ for (const file of files) {
       if (j < 0) continue;
       const k = info.raw.findIndex(
         (c, n) =>
-          n > j && !variantsOf(c).length && family(info.classes[n]) === fam,
+          n > j &&
+          !variantsOf(c).length &&
+          !isImportant(c) &&
+          family(info.classes[n]) === fam,
       );
       if (k < 0) continue;
       report(info.node, {
@@ -419,9 +473,13 @@ for (const file of files) {
         note: `\`${info.raw[i]}\` used to lose to \`${info.raw[k]}\`; it now applies when its condition matches`,
       });
     }
-    // #580: py-*/px-* on an Android TextInput
-    if (info.tag && TEXT_INPUT.test(info.tag)) {
-      const pad = info.raw.filter((c, i) => /^p[xy]-/.test(info.classes[i]));
+    // #580: py-*/px-* on an Android TextInput. Skipped in .ios files and for ios:-only classes,
+    // which never reach Android.
+    if (info.tag && TEXT_INPUT.test(info.tag) && !iosOnlyFile) {
+      const onAndroid = (c) => !variantsOf(c).includes("ios");
+      const pad = info.raw.filter(
+        (c, i) => onAndroid(c) && /^p[xy]-/.test(info.classes[i]),
+      );
       if (pad.length)
         report(info.node, {
           kind: "textinput-padding",
@@ -429,8 +487,41 @@ for (const file of files) {
           where,
           tag: info.tag,
           classes: pad,
-          note: "on Android this padding now replaces the ~21dp EditText theme padding, so the input changes size",
+          note: "on Android this padding now replaces the EditText theme padding (about 21dp across top and bottom), so the input changes size",
         });
+      // pt-N pb-N (or pl-N pr-N) with the same value and variants: likely written in place of py-N/px-N
+      // A className can hold several strings (cn(..., cond && "pt-5 pb-2")), so keep every value per side
+      const sides = new Map();
+      info.raw.forEach((c) => {
+        if (!onAndroid(c)) return;
+        const m = /^p([tblr])-(.+)$/.exec(strip(c));
+        if (!m) return;
+        const key = `${variantsOf(c).join(":")}|${m[1]}`;
+        if (!sides.has(key)) sides.set(key, []);
+        sides.get(key).push([c, m[2]]);
+      });
+      for (const [a, b, axis] of [
+        ["t", "b", "py"],
+        ["l", "r", "px"],
+      ]) {
+        for (const [key, list] of sides) {
+          if (!key.endsWith(`|${a}`)) continue;
+          for (const [c, v] of list) {
+            const other = (sides.get(key.slice(0, -1) + b) ?? []).find(
+              ([, w]) => w === v,
+            );
+            if (other)
+              report(info.node, {
+                kind: "textinput-padding",
+                rule: "padding-pair-on-input",
+                where,
+                tag: info.tag,
+                classes: [c, other[0]],
+                note: `possibly a workaround for the old Android bug; \`${axis}-${v}\` now works and pads the same edges`,
+              });
+          }
+        }
+      }
     }
     for (const r of MODIFIER_RULES) {
       const hits = info.raw.filter((c, i) => r.test(info.classes[i]));
@@ -612,6 +703,7 @@ for (const f of cssFiles) {
 const result = {
   appRoot,
   scannedFiles: files.length,
+  unscannedSources,
   themeTextSizeReads: {
     fontWeight: textSizeWeight,
     letterSpacing: textSizeTracking,
@@ -625,6 +717,10 @@ if (asJson) {
   process.exit(0);
 }
 console.log(`Scanned ${files.length} source files under ${roots.join(", ")}`);
+for (const s of unscannedSources)
+  console.log(
+    `WARNING: ${s.css} has @source ${s.dir}, which was not scanned. Re-run with it as an extra directory.`,
+  );
 const groups = {
   "modifier-only":
     "Classes that only worked through inheritance (likely need a change)",

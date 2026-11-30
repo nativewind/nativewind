@@ -6,7 +6,7 @@ Tailwind 4 compiles `py-*` and `px-*` to `padding-block` and `padding-inline`. E
 
 Every other component renders as before; only the key names change.
 
-Android's `TextInput` adds its EditText theme padding (about 21dp) to every edge without padding. It reads `padding`, `paddingVertical`, `paddingHorizontal` and the single sides, but not `paddingBlock` or `paddingInline`. So in earlier pre-releases `py-*` and `px-*` had no effect on an Android `TextInput`. They now take effect and the input changes size: a `py-2` input measured 42.67dp tall before and 35.81dp now. Edges you don't set still get the theme padding.
+Android's `TextInput` uses its EditText theme padding (about 21dp across top and bottom) on every edge without padding. It reads `padding`, `paddingVertical`, `paddingHorizontal` and the single sides, but not `paddingBlock` or `paddingInline`. So in earlier pre-releases `py-*` and `px-*` had no effect on an Android `TextInput`. They now take effect and the input changes size: a `py-2` input measured 42.67dp tall before and 35.81dp now. Edges you don't set still get the theme padding.
 
 ## Fix
 

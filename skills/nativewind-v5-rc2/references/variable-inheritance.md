@@ -2,7 +2,7 @@
 
 Tailwind 4 builds many utilities from internal `--tw-*` variables. It registers every one of them with `@property … { inherits: false }`; Tailwind 4.1.13 emits 124 such rules and none of them inherit. Browsers therefore keep each value on the element whose class set it. Before rc.2, iOS and Android passed these values down to every descendant. In rc.2 they stay on the element, as on web and in Nativewind v4.
 
-Nothing changes for an element on its own: in 460 single-element comparisons, rc.1 and rc.2 produced identical styles. Only an element _inside_ another element that set one of these variables renders differently.
+This change doesn't affect an element on its own: in 460 single-element comparisons, it left every style unchanged. Only an element _inside_ another element that set one of these variables renders differently. (Other rc.2 changes do alter single elements, such as `py-*` key names and transform order; see the other references.)
 
 ## Two ways an app is affected
 
