@@ -308,7 +308,12 @@ export function interop(
     const resolved = config.inlineProp
       ? possiblyAnimatedProps[config.inlineProp]
       : undefined;
-    if (typeof inline !== "function" || resolved === undefined) continue;
+    if (
+      typeof inline !== "function" ||
+      resolved === undefined ||
+      sharedState.animated !== UpgradeState.NONE
+    )
+      continue;
     possiblyAnimatedProps = {
       ...possiblyAnimatedProps,
       [config.inlineProp!]: (...args: unknown[]) => [resolved, inline(...args)],

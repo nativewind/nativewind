@@ -172,4 +172,19 @@ describe("Pressable with a style function", () => {
       { backgroundColor: "red" },
     ]);
   });
+
+  test("with an animated className", () => {
+    // useAnimatedStyle throws if the style is a function
+    registerCSS(`.transition { transition: width 1s linear; width: 100px }`);
+
+    render(
+      <Pressable
+        testID={testID}
+        className="transition"
+        style={() => ({ backgroundColor: "red" })}
+      />,
+    );
+
+    expect(screen.getByTestId(testID)).toHaveAnimatedStyle({ width: 100 });
+  });
 });
