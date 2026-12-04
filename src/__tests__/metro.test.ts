@@ -19,6 +19,7 @@ describe("withNativewind", () => {
       expect.objectContaining({
         globalClassNamePolyfill: true,
         typescriptEnvPath: "nativewind-env.d.ts",
+        warnings: "none",
       }),
     );
   });
@@ -26,7 +27,11 @@ describe("withNativewind", () => {
   it("keeps the defaults when an option is passed as undefined", () => {
     withNativewind(
       {},
-      { globalClassNamePolyfill: undefined, typescriptEnvPath: undefined },
+      {
+        globalClassNamePolyfill: undefined,
+        typescriptEnvPath: undefined,
+        warnings: undefined,
+      },
     );
 
     expect(mockWithReactNativeCSS).toHaveBeenCalledWith(
@@ -34,6 +39,7 @@ describe("withNativewind", () => {
       expect.objectContaining({
         globalClassNamePolyfill: true,
         typescriptEnvPath: "nativewind-env.d.ts",
+        warnings: "none",
       }),
     );
   });
@@ -41,7 +47,11 @@ describe("withNativewind", () => {
   it("respects options that are set", () => {
     withNativewind(
       {},
-      { globalClassNamePolyfill: false, typescriptEnvPath: "custom.d.ts" },
+      {
+        globalClassNamePolyfill: false,
+        typescriptEnvPath: "custom.d.ts",
+        warnings: "summary",
+      },
     );
 
     expect(mockWithReactNativeCSS).toHaveBeenCalledWith(
@@ -49,6 +59,7 @@ describe("withNativewind", () => {
       expect.objectContaining({
         globalClassNamePolyfill: false,
         typescriptEnvPath: "custom.d.ts",
+        warnings: "summary",
       }),
     );
   });
