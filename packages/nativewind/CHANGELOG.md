@@ -1,5 +1,12 @@
 # nativewind
 
+## 4.2.8
+
+### Patch Changes
+
+- Updated dependencies [74e5f02]
+  - react-native-css-interop@0.2.8
+
 ## 4.2.7
 
 ### Patch Changes
