@@ -162,6 +162,46 @@ test("max-width", () => {
   });
 });
 
+test("max-width includes its boundary", () => {
+  registerCSS(`
+.my-class { color: blue; }
+
+@media (max-width: 500px) {
+  .my-class { color: red; }
+}`);
+
+  render(<View testID={testID} className="my-class" />);
+  const component = screen.getByTestId(testID);
+
+  act(() => {
+    vw[INTERNAL_SET](500);
+  });
+
+  expect(component).toHaveStyle({
+    color: "#ff0000",
+  });
+});
+
+test("width <= (range) includes its boundary", () => {
+  registerCSS(`
+.my-class { color: blue; }
+
+@media (width <= 500px) {
+  .my-class { color: red; }
+}`);
+
+  render(<View testID={testID} className="my-class" />);
+  const component = screen.getByTestId(testID);
+
+  act(() => {
+    vw[INTERNAL_SET](500);
+  });
+
+  expect(component).toHaveStyle({
+    color: "#ff0000",
+  });
+});
+
 test("not all", () => {
   // This reads not (all and min-width: 640px)
   // It is the same as max-width: 639px
@@ -245,6 +285,19 @@ describe("min-resolution", () => {
 
 describe("max-resolution", () => {
   // PixelRatio.get() === 2
+  test("dppx includes its boundary", () => {
+    registerCSS(`
+@media (max-resolution: 2dppx) {
+  .my-class { color: red; }
+}`);
+    render(<View testID={testID} className="my-class" />);
+    const component = screen.getByTestId(testID);
+
+    expect(component).toHaveStyle({
+      color: "#ff0000",
+    });
+  });
+
   test("dppx", () => {
     registerCSS(`
 @media (max-resolution: 1dppx) {

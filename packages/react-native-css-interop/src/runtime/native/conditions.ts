@@ -387,7 +387,7 @@ function testComparison(
     case "less-than":
       return ref < value;
     case "less-than-equal":
-      return ref < value;
+      return ref <= value;
   }
 }
 
