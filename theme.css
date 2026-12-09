@@ -11,17 +11,52 @@
   --elevation-none: 0;
 }
 
+/* Declare platform font defaults via @theme default so user @theme overrides win
+   while preserving Tailwind's web fallback stacks and :root overrides */
+@theme default {
+  --font-sans: var(
+    --nativewind-font-sans,
+    ui-sans-serif,
+    system-ui,
+    sans-serif,
+    "Apple Color Emoji",
+    "Segoe UI Emoji",
+    "Segoe UI Symbol",
+    "Noto Color Emoji"
+  );
+  --font-serif: var(
+    --nativewind-font-serif,
+    ui-serif,
+    Georgia,
+    Cambria,
+    "Times New Roman",
+    Times,
+    serif
+  );
+  --font-mono: var(
+    --nativewind-font-mono,
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    "Liberation Mono",
+    "Courier New",
+    monospace
+  );
+}
+
 :root {
   @media ios {
-    --font-sans: System;
-    --font-serif: Georgia;
-    --font-mono: Menlo;
+    --nativewind-font-sans: System;
+    --nativewind-font-serif: Georgia;
+    --nativewind-font-mono: Menlo;
   }
 
   @media android {
-    --font-sans: SystemAndroid;
-    --font-serif: sans-serif;
-    --font-mono: monospace;
+    --nativewind-font-sans: SystemAndroid;
+    --nativewind-font-serif: sans-serif;
+    --nativewind-font-mono: monospace;
   }
 }
 
