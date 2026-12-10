@@ -17,9 +17,10 @@ Several preview tables describe CSS utilities as fully supported even though the
 | `overflow-auto`, `overflow-clip`, `overflow-scroll`, all `overflow-x-*` and `overflow-y-*` entries listed in the audit | CSS scroll containers and axis specific overflow are rejected. Use React Native scrolling components or the supported whole view overflow behavior. |
 | `fixed`, `sticky` | CSS position values are rejected. Use native layout, overlay or sticky header APIs appropriate to the component. They are not interchangeable with CSS viewport positioning. |
 | `w-min`, `w-max`, `w-fit`, `h-min`, `h-max`, `h-fit`, and the corresponding min/max size forms | Intrinsic CSS size keywords are rejected. Use native flex layout or explicit dimensions. |
-| The nine named `origin-*` utilities | CSS transform origin is rejected by this compiler. Where needed, configure React Native's `transformOrigin` style directly. |
 | `decoration-wavy`, `overline` | These text decoration values are rejected. |
 | `align-baseline`, `align-text-top`, `align-text-bottom`, `align-sub`, `align-super` | These CSS vertical alignment values are rejected. Native text layout has a different contract. |
+
+Transform origin is no longer rejected from react-native-css 4.0.0-rc.2 on ([react-native-css#609](https://github.com/nativewind/react-native-css/pull/609)). The nine named `origin-*` utilities and arbitrary positions such as `origin-[25%_10px]` compile to React Native's `transformOrigin` as `[x, y, 0]`. A CSS variable, or a `calc()` that mixes percentages and lengths, is still rejected with a warning. A z value is not supported, and some forms, such as `origin-[left_top_30px]`, compile to the wrong origin without a warning. Earlier versions, including the ones Nativewind 5.0.0-rc.1 and 5.0.0-rc.2 pin, reject every `origin-*` utility. Configure `transformOrigin` directly there.
 
 The exact literal inventory and expected warning values are recorded in the compatibility repository's `release/documented-native-rejections.json`. Each listed utility must still be discovered from a real TSX file and safely rejected in both development and production. A deliberate width declaration must make its rejection check fail. Browser support is evaluated independently; this table makes no new browser support claim.
 
