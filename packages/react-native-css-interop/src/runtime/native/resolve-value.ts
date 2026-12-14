@@ -402,6 +402,21 @@ function getVar(
     }
   }
 
+  if (typeof value === "string") {
+    const remLength = /^([+-]?(?:\d*\.)?\d+(?:e[+-]?\d+)?)rem$/i.exec(
+      value.trim(),
+    );
+    if (remLength) {
+      return resolveValue(
+        state,
+        refs,
+        tracking,
+        [{}, "rem", [Number(remLength[1])]],
+        style,
+      );
+    }
+  }
+
   // The value may be another descriptor, so we need to resolve it
   return resolveValue(state, refs, tracking, value, style);
 }

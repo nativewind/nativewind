@@ -1,7 +1,7 @@
 /** @jsxImportSource test */
-import { View } from "react-native";
+import { TextInput, View } from "react-native";
 
-import { registerCSS, render, setupAllComponents, vars } from "test";
+import { act, registerCSS, rem, render, setupAllComponents, vars } from "test";
 
 const testID = "react-native-css-interop";
 setupAllComponents();
@@ -144,4 +144,40 @@ test("calc & colors", () => {
   expect(component).toHaveStyle({
     backgroundColor: "hsl(120, 90%, 80%)",
   });
+});
+
+test("resolves an inherited rem value from vars() on TextInput", () => {
+  registerCSS(
+    `.my-class {
+      border-radius: var(--radius);
+    }`,
+  );
+
+  const component = render(
+    <View style={vars({ "--radius": "0.375rem" })}>
+      <TextInput testID={testID} className="my-class" />
+    </View>,
+  ).getByTestId(testID);
+
+  expect(component).toHaveStyle({ borderRadius: 5.25 });
+  act(() => {
+    rem.set(16);
+  });
+  expect(component).toHaveStyle({ borderRadius: 6 });
+});
+
+test("uses an inherited rem value from vars() in calc() on TextInput", () => {
+  registerCSS(
+    `.my-class {
+      border-radius: calc(var(--radius) - 2px);
+    }`,
+  );
+
+  const component = render(
+    <View style={vars({ "--radius": "0.375rem" })}>
+      <TextInput testID={testID} className="my-class" />
+    </View>,
+  ).getByTestId(testID);
+
+  expect(component).toHaveStyle({ borderRadius: 3.25 });
 });
