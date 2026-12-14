@@ -44,6 +44,7 @@ export const cssInterop: CssInterop = (baseComponent, mapping): any => {
           },
           config,
           {
+            arrayMergeStyle: "concat",
             objectMergeStyle: "toArray",
           },
         );

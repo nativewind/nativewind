@@ -60,7 +60,7 @@ export function isRuntimeDescriptor(
   }
 }
 
-type ArrayMergeStyles = "push";
+type ArrayMergeStyles = "push" | "concat";
 type ObjectMergeStyles = "assign" | "toArray";
 
 export function assignToTarget(
@@ -158,6 +158,9 @@ export function assignToTarget(
       switch (arrayMergeStyle) {
         case "push":
           target.push(value);
+          break;
+        case "concat":
+          parent[prop] = [...target, value];
       }
     } else if (
       typeof target === "object" &&

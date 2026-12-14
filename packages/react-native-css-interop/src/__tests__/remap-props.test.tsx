@@ -98,3 +98,18 @@ test("works with ref", () => {
 
   expect(listRef.current).toBeInstanceOf(FlatList);
 });
+
+test("does not mutate a style array", () => {
+  remapProps(View as any, { className: "style" });
+
+  registerCSS(`.text-red { color: red } .text-blue { color: blue }`);
+
+  const style = [{ padding: 1 }];
+  const { rerender } = render(
+    <View testID={testID} className="text-red" style={style} />,
+  );
+  rerender(<View testID={testID} className="text-blue" style={style} />);
+
+  expect(style).toStrictEqual([{ padding: 1 }]);
+  expect(screen.getByTestId(testID).props.style).toHaveLength(2);
+});
