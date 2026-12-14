@@ -86,6 +86,7 @@ export const remapProps: CssInterop = (component: any, mapping): any => {
       delete props[config.source];
 
       assignToTarget(props, placeholder, config, {
+        arrayMergeStyle: "concat",
         objectMergeStyle: "toArray",
       });
     }
