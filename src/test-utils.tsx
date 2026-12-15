@@ -17,6 +17,14 @@ import { registerCSS } from "react-native-css/jest";
 
 const testID = "tailwind";
 
+/**
+ * Tailwind keeps one compiler per `from`, `base` and `optimize`, so every render
+ * needs its own `base`. Sharing one lets a render reuse the CSS compiled for an
+ * earlier render, which is what happens when two renders land in the same
+ * millisecond.
+ */
+let nextRenderBase = 0;
+
 export type NativewindRenderOptions = RenderOptions & {
   /** Replace the generated CSS*/
   css?: string;
@@ -99,8 +107,7 @@ export async function render(
   let output: string;
   try {
     ({ css: output } = await postcss([
-      /* Tailwind seems to internally cache things, so we need a random value to cache bust */
-      tailwind({ base: Date.now().toString(), optimize }),
+      tailwind({ base: `${nextRenderBase++}`, optimize }),
     ]).process(css, {
       from: __dirname,
     }));
