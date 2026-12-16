@@ -134,29 +134,36 @@ function getClassNames(
   component: ReactElement<PropsWithChildren>,
   classNames = new Set<string>(),
 ) {
+  // Children can be text, false or null, which have no props to read.
   if (
-    typeof component.props === "object" &&
+    !component ||
+    typeof component !== "object" ||
+    !component.props ||
+    typeof component.props !== "object"
+  ) {
+    return classNames;
+  }
+
+  if (
     "className" in component.props &&
     typeof component.props.className === "string"
   ) {
     classNames.add(component.props.className);
   }
+if (component.props.children) {
+  const children = (
+    Array.isArray(component.props.children)
+      ? component.props.children
+      : [component.props.children]
+  ) as ReactElement[];
 
-  if (component.props.children) {
-    const children = (
-      Array.isArray(component.props.children)
-        ? component.props.children
-        : [component.props.children]
-    ) as ReactElement[];
-
-    for (const child of children) {
-      getClassNames(child as ReactElement<PropsWithChildren>, classNames);
-    }
+  for (const child of children) {
+    getClassNames(child as ReactElement<PropsWithChildren>, classNames);
   }
-
-  return classNames;
 }
 
+return classNames;
+}
 export async function renderSimple({
   className,
   ...options
