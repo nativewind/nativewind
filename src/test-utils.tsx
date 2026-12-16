@@ -150,7 +150,20 @@ function getClassNames(
   ) {
     classNames.add(component.props.className);
   }
+if (component.props.children) {
+  const children = (
+    Array.isArray(component.props.children)
+      ? component.props.children
+      : [component.props.children]
+  ) as ReactElement[];
 
+  for (const child of children) {
+    getClassNames(child as ReactElement<PropsWithChildren>, classNames);
+  }
+}
+
+return classNames;
+}
 export async function renderSimple({
   className,
   ...options
