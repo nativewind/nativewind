@@ -1,5 +1,6 @@
 import type { JSXFunction } from "../types";
 import { interopComponents } from "./api";
+import { maybeRegisterImageBackground } from "./image-background";
 import { maybeHijackSafeAreaProvider } from "./third-party-libs/react-native-safe-area-context";
 
 /**
@@ -19,6 +20,7 @@ export default function wrapJSX(jsx: JSXFunction): JSXFunction {
     if (process.env.NODE_ENV !== "test") require("./components");
 
     type = maybeHijackSafeAreaProvider(type);
+    maybeRegisterImageBackground(type);
 
     // You can disable the css interop by setting `cssInterop` to false
     if (props && props.cssInterop === false) {
