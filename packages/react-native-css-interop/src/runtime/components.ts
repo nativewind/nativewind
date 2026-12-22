@@ -6,6 +6,7 @@ import {
   Image,
   ImageBackground,
   KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StatusBar,
@@ -20,6 +21,7 @@ import {
 } from "react-native";
 
 import { cssInterop, remapProps } from "./api";
+import { registerImageBackground } from "./image-background";
 
 cssInterop(Image, { className: "style" });
 cssInterop(Pressable, { className: "style" });
@@ -50,10 +52,10 @@ remapProps(FlatList, {
   columnWrapperClassName: "columnWrapperStyle",
   contentContainerClassName: "contentContainerStyle",
 });
-remapProps(ImageBackground, {
-  className: "style",
-  imageClassName: "imageStyle",
-});
+// On native this is done by wrapJSX, once an ImageBackground is rendered
+if (Platform.OS === "web") {
+  registerImageBackground(ImageBackground);
+}
 remapProps(KeyboardAvoidingView, {
   className: "style",
   contentContainerClassName: "contentContainerStyle",
