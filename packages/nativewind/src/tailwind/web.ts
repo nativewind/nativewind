@@ -5,6 +5,7 @@ import { color } from "./color";
 import { allowedColors } from "./common";
 import { darkModeAtRule } from "./dark-mode";
 import { webPropModifierPlugin } from "./prop-modifier";
+import { safeArea } from "./safe-area";
 import { webSwitch } from "./switch";
 import { verify } from "./verify";
 
@@ -27,6 +28,7 @@ const preset: Config = {
   },
   plugins: [
     plugin(({ addVariant }) => addVariant("web", "&")),
+    safeArea,
     color,
     darkModeAtRule,
     verify,
