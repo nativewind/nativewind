@@ -135,7 +135,13 @@ function getConfig(
     transformer: {
       ...config.transformer,
       ...{
-        cssInterop_transformerPath: config.transformerPath,
+        // Relative to cwd (like cssInterop_outputDirectory below) so the
+          // transformer config hashed into Metro's cache key does not contain
+          // an absolute path that differs between checkouts. The transformer
+          // resolves it back against projectRoot.
+          cssInterop_transformerPath: config.transformerPath
+            ? path.relative(process.cwd(), config.transformerPath)
+            : config.transformerPath,
         cssInterop_outputDirectory: path.relative(
           process.cwd(),
           outputDirectory,
