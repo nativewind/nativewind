@@ -22,7 +22,8 @@ export type GetInteraction = (
 export type ReducerAction =
   | { type: "new-declarations"; className: string | undefined | null }
   | { type: "rerender-declarations" }
-  | { type: "styles" };
+  | { type: "styles" }
+  | { type: "restart-animations" };
 
 export type ReducerState = {
   className?: string | undefined | null;
@@ -65,6 +66,7 @@ export type SharedState = {
   containers: number;
   pressable: number;
   canUpgradeWarn: boolean;
+  unmounted?: boolean;
   layout?: Observable<[number, number]>;
   hover?: Observable<boolean>;
   active?: Observable<boolean>;

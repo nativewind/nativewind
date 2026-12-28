@@ -1,4 +1,5 @@
 /** @jsxImportSource test */
+import { StrictMode } from "react";
 import { View } from "react-native";
 
 import { getAnimatedStyle } from "react-native-reanimated";
@@ -470,5 +471,72 @@ test("can change the duration mid animation", () => {
 
   expect(getAnimatedStyle(component)).toStrictEqual({
     transform: [{ rotate: "180deg" }],
+  });
+});
+
+describe("unmounting", () => {
+  const css = `
+    .my-class {
+      animation: spin 1s infinite linear;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .bg-white {
+      background-color: white;
+    }
+`;
+
+  // A running animation requests a new frame on every frame
+  function countRequestedFrames(ms: number) {
+    const spy = jest.spyOn(globalThis, "requestAnimationFrame");
+    try {
+      jest.advanceTimersByTime(ms);
+      return spy.mock.calls.length;
+    } finally {
+      spy.mockRestore();
+    }
+  }
+
+  test("cancels infinite animations", () => {
+    registerCSS(css);
+
+    render(<View testID={testID} className="my-class" />);
+    expect(countRequestedFrames(500)).toBeGreaterThan(0);
+
+    screen.unmount();
+    expect(countRequestedFrames(500)).toBe(0);
+  });
+
+  test("cancels infinite animations added after the initial render", () => {
+    registerCSS(css);
+
+    render(<View testID={testID} className="bg-white" />);
+    screen.rerender(<View testID={testID} className="bg-white my-class" />);
+    expect(countRequestedFrames(500)).toBeGreaterThan(0);
+
+    screen.unmount();
+    expect(countRequestedFrames(500)).toBe(0);
+  });
+
+  // Guards the restart: the cleanup also runs when StrictMode re-runs the effects
+  test("keeps animating when StrictMode re-runs the effects", () => {
+    registerCSS(css);
+
+    render(
+      <StrictMode>
+        <View testID={testID} className="my-class" />
+      </StrictMode>,
+    );
+
+    jest.advanceTimersByTime(500);
+
+    expect(getAnimatedStyle(screen.getByTestId(testID))).toStrictEqual({
+      transform: [{ rotate: "180deg" }],
+    });
   });
 });

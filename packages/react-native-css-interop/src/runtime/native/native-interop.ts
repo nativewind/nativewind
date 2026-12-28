@@ -116,6 +116,9 @@ export function interop(
           : applyStyles(nextState, refs);
       case "styles":
         return applyStyles(state, refs);
+      case "restart-animations":
+        // Forget which animations are running, so they are all started again
+        return applyStyles({ ...state, animationNames: undefined }, refs);
     }
   }
 
@@ -129,6 +132,7 @@ export function interop(
    * TODO: Future plans are to break this down into more granular updates
    */
   const states: ReducerState[] = [];
+  const dispatches: ((action: ReducerAction) => void)[] = [];
   for (const config of configs) {
     const [state, dispatch] = useReducer(
       reducer,
@@ -159,6 +163,7 @@ export function interop(
     }
 
     states.push(state);
+    dispatches.push(dispatch);
     delete props?.[state.config.source];
   }
 
@@ -284,12 +289,25 @@ export function interop(
     };
   }, [inheritedContainers, memoOutput.containers]);
 
-  // Cleanup the effects when the component is unmounted
+  // Cleanup the effects and running animations when the component is unmounted
   useEffect(() => {
+    // StrictMode and <Activity /> can run the cleanup and then this effect again,
+    // without a real unmount. Restart the animations stopped by the cleanup.
+    if (sharedState.unmounted) {
+      sharedState.unmounted = false;
+      states.forEach((state, index) => {
+        if (state.sharedValues?.size) {
+          dispatches[index]({ type: "restart-animations" });
+        }
+      });
+    }
+
     return () => {
+      sharedState.unmounted = true;
       for (const state of states) {
         cleanupEffect(state.declarationTracking.effect);
         cleanupEffect(state.styleTracking.effect);
+        cancelSharedValues(state);
       }
     };
   }, []);
@@ -350,6 +368,9 @@ function initReducer({
       normal: [],
       important: [],
       currentRenderAnimation: {},
+      // Created upfront so every later state shares the same Map. The unmount cleanup
+      // only sees the first state, but needs to cancel animations added later
+      sharedValues: new Map(),
       declarationTracking: {
         effect: {
           dependencies: new Set(),
@@ -738,6 +759,21 @@ function resetAnimation(state: ReducerState) {
         cancelAnimation(sharedValue);
       }
     }
+  }
+}
+
+/**
+ * The shared values are created with `makeMutable`, so unlike `useSharedValue`
+ * Reanimated will not cancel their animations when the component unmounts.
+ */
+function cancelSharedValues(state: ReducerState) {
+  if (!state.sharedValues?.size) return;
+
+  const { cancelAnimation } =
+    require("react-native-reanimated") as typeof import("react-native-reanimated");
+
+  for (const sharedValue of state.sharedValues.values()) {
+    cancelAnimation(sharedValue);
   }
 }
 
