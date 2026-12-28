@@ -140,7 +140,7 @@ function getConfig(
           // an absolute path that differs between checkouts. The transformer
           // resolves it back against projectRoot.
           cssInterop_transformerPath: config.transformerPath
-            ? path.relative(process.cwd(), config.transformerPath)
+            ? path.relative(config.projectRoot ?? process.cwd(), config.transformerPath)
             : config.transformerPath,
         cssInterop_outputDirectory: path.relative(
           process.cwd(),
