@@ -18,7 +18,7 @@ export async function transform(
   options: JsTransformOptions,
 ): ReturnType<typeof worker.transform> {
   const transform = config.cssInterop_transformerPath
-    ? require(config.cssInterop_transformerPath).transform
+    ? require(path.resolve(projectRoot, config.cssInterop_transformerPath)).transform
     : worker.transform;
 
   /**
