@@ -59,6 +59,9 @@ const unparsedPropertyMapping: Record<string, string> = {
   "margin-inline-end": "margin-end",
   "padding-inline-start": "padding-start",
   "padding-inline-end": "padding-end",
+  // React Native has no fontVariantNumeric style prop; the numeric values
+  // React Native supports are fontVariant values.
+  "font-variant-numeric": "font-variant",
 };
 
 type AddStyleProp = (
@@ -175,6 +178,7 @@ const validProperties = [
   "font-size",
   "font-style",
   "font-variant-caps",
+  "font-variant-numeric",
   "font-weight",
   "gap",
   "height",
@@ -333,7 +337,10 @@ export function parseDeclaration(
       unparsedPropertyMapping[declaration.value.propertyId.property] ||
       declaration.value.propertyId.property;
 
-    if (unparsedRuntimeFn.has(property)) {
+    if (
+      unparsedRuntimeFn.has(property) ||
+      unparsedRuntimeFn.has(declaration.value.propertyId.property)
+    ) {
       let args = parseUnparsed(declaration.value.value, parseOptions);
       if (!isDescriptorArray(args)) {
         args = [args];
@@ -1280,7 +1287,7 @@ export function parseDeclaration(
       );
     case "font-variant-caps":
       return addStyleProp(
-        declaration.property,
+        "font-variant",
         parseFontVariantCaps(declaration.value, parseOptions),
       );
     case "line-height":
@@ -2439,7 +2446,8 @@ function parseFontVariantCaps(
     "proportional-nums",
   ]);
   if (allowed.has(fontVariantCaps)) {
-    return fontVariantCaps;
+    // React Native's fontVariant style prop is an array of values.
+    return [fontVariantCaps];
   }
 
   options.addValueWarning(fontVariantCaps);
@@ -2932,4 +2940,4 @@ export function parseUnresolvedColor(
   }
 }
 
-const unparsedRuntimeFn = new Set(["text-shadow"]);
+const unparsedRuntimeFn = new Set(["text-shadow", "font-variant-numeric"]);

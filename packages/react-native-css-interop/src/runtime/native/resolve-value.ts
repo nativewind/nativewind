@@ -82,6 +82,35 @@ export function resolveValue(
           style,
         );
       }
+      case "@fontVariant": {
+        // Tailwind composes font-variant-numeric from CSS variables, so the
+        // values are only known at runtime. Keep the ones React Native's
+        // fontVariant style prop supports and drop the rest (e.g. ordinal,
+        // slashed-zero, diagonal-fractions, normal).
+        const allowed = new Set([
+          "small-caps",
+          "oldstyle-nums",
+          "lining-nums",
+          "tabular-nums",
+          "proportional-nums",
+        ]);
+        const values = resolve(
+          state,
+          refs,
+          tracking,
+          descriptorArgs,
+          style,
+        ) as unknown[];
+        const fontVariant = [
+          ...new Set(
+            values.filter(
+              (value): value is string =>
+                typeof value === "string" && allowed.has(value),
+            ),
+          ),
+        ];
+        return fontVariant.length ? fontVariant : undefined;
+      }
       case "var": {
         let value = resolve(state, refs, tracking, descriptorArgs[0], style);
         if (typeof value === "string")

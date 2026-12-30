@@ -85,55 +85,46 @@ describe("Typography - Font Variant Numeric", () => {
   test("normal-nums", async () => {
     expect(await renderCurrentTest()).toStrictEqual({
       props: {},
-      invalid: { properties: ["font-variant-numeric"] },
     });
   });
   test("ordinal", async () => {
     expect(await renderCurrentTest()).toStrictEqual({
       props: {},
-      invalid: { properties: ["font-variant-numeric"] },
     });
   });
   test("slashed-zero", async () => {
     expect(await renderCurrentTest()).toStrictEqual({
       props: {},
-      invalid: { properties: ["font-variant-numeric"] },
     });
   });
   test("lining-nums", async () => {
     expect(await renderCurrentTest()).toStrictEqual({
-      props: {},
-      invalid: { properties: ["font-variant-numeric"] },
+      props: { style: { fontVariant: ["lining-nums"] } },
     });
   });
   test("oldstyle-nums", async () => {
     expect(await renderCurrentTest()).toStrictEqual({
-      props: {},
-      invalid: { properties: ["font-variant-numeric"] },
+      props: { style: { fontVariant: ["oldstyle-nums"] } },
     });
   });
   test("proportional-nums", async () => {
     expect(await renderCurrentTest()).toStrictEqual({
-      props: {},
-      invalid: { properties: ["font-variant-numeric"] },
+      props: { style: { fontVariant: ["proportional-nums"] } },
     });
   });
   test("tabular-nums", async () => {
     expect(await renderCurrentTest()).toStrictEqual({
-      props: {},
-      invalid: { properties: ["font-variant-numeric"] },
+      props: { style: { fontVariant: ["tabular-nums"] } },
     });
   });
   test("diagonal-fractions", async () => {
     expect(await renderCurrentTest()).toStrictEqual({
       props: {},
-      invalid: { properties: ["font-variant-numeric"] },
     });
   });
   test("stacked-fractions", async () => {
     expect(await renderCurrentTest()).toStrictEqual({
       props: {},
-      invalid: { properties: ["font-variant-numeric"] },
     });
   });
 });
