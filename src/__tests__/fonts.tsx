@@ -33,7 +33,7 @@ const expectedDefaults = {
   },
   android: {
     "font-sans": "SystemAndroid",
-    "font-serif": "sans-serif",
+    "font-serif": "serif",
     "font-mono": "monospace",
   },
 } as const;

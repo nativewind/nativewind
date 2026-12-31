@@ -55,7 +55,7 @@
 
   @media android {
     --nativewind-font-sans: SystemAndroid;
-    --nativewind-font-serif: sans-serif;
+    --nativewind-font-serif: serif;
     --nativewind-font-mono: monospace;
   }
 }
