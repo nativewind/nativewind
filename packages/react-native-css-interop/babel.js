@@ -3,7 +3,10 @@ module.exports = function () {
     plugins: [
       require("./dist/babel-plugin").default,
       [
-        "@babel/plugin-transform-react-jsx",
+        // Require the plugin so it resolves from this package, not from the
+        // consumer's Babel root, which cannot see it under isolated installs
+        // (pnpm/Bun) since it is not the app's own dependency.
+        require("@babel/plugin-transform-react-jsx"),
         {
           runtime: "automatic",
           importSource: "react-native-css-interop",
