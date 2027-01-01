@@ -71,6 +71,29 @@ test("platformSelect()", async () => {
   expect(screen.getByTestId(testB)).toHaveStyle({ color: "white" });
 });
 
+test("platformSelect() with boxShadow", async () => {
+  await render(<View testID={testA} className="shadow-custom" />, {
+    config: {
+      theme: {
+        extend: {
+          boxShadow: {
+            custom: platformSelect({
+              [Platform.OS]: "0px 1px 4px rgba(0, 0, 0, 1)",
+              default: "0px 2px 8px rgba(0, 0, 0, 0.3)",
+            }),
+          },
+        },
+      },
+    },
+  });
+
+  expect(screen.getByTestId(testA)).toHaveStyle({
+    shadowOffset: { width: 0, height: 1 },
+    shadowRadius: 4,
+    shadowOpacity: 1,
+  });
+});
+
 test("pixelScaleSelect()", async () => {
   const currentPixelRatio = PixelRatio.get();
 
