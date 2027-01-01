@@ -11,7 +11,8 @@ import { cssToReactNativeRuntimeOptions } from "./common";
 import { tailwindCli, tailwindConfig } from "./tailwind";
 import { setupTypeScript } from "./typescript";
 
-interface WithNativeWindOptions extends WithCssInteropOptions {
+interface WithNativeWindOptions
+  extends Omit<WithCssInteropOptions, "getCSSForPlatform"> {
   input: string;
   projectRoot?: string;
   outputDir?: string;
@@ -25,8 +26,8 @@ interface WithNativeWindOptions extends WithCssInteropOptions {
 
 const debug = debugFn("nativewind");
 
-export function withNativeWind(
-  config: MetroConfig,
+export function withNativeWind<T extends MetroConfig>(
+  config: T,
   {
     input,
     inlineRem = 14,
@@ -37,7 +38,7 @@ export function withNativeWind(
     disableTypeScriptGeneration = false,
     ...options
   }: WithNativeWindOptions = {} as WithNativeWindOptions,
-): MetroConfig {
+): T {
   if (input) input = path.resolve(input);
 
   debug(`input: ${input}`);
@@ -73,5 +74,5 @@ export function withNativeWind(
         onChange,
       });
     },
-  });
+  }) as T;
 }
